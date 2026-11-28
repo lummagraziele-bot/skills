@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistente</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230a1020%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%225%22 fill=%22%23fff%22/%3E%3Ccircle cx=%227%22 cy=%229%22 r=%221.6%22 fill=%22%23cfd8ff%22/%3E%3Ccircle cx=%2225%22 cy=%2211%22 r=%221.4%22 fill=%22%23cfd8ff%22/%3E%3Ccircle cx=%2222%22 cy=%2225%22 r=%221.8%22 fill=%22%23cfd8ff%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<header class="topo">
+  <h1 id="nome-agente">assistente</h1>
+  <span class="relogio" id="relogio">--:--</span>
+</header>
+
+<main class="tela">
+  <!-- esquerda: os cards fixos (Hoje, Calendário, Resumo do dia, Estudos de hoje, Notas de hoje) -->
+  <aside class="painel" id="painel" aria-label="Painel do dia"></aside>
+
+  <!-- centro: o céu de notas e a órbita das skills -->
+  <section class="centro">
+    <canvas id="ceu" aria-label="Constelações de notas"></canvas>
+    <div class="dica" id="dica" hidden><b></b><i></i></div>
+    <nav class="orbita" id="orbita" aria-label="Skills"></nav>
+
+    <!-- a nota aberta -->
+    <article class="janela nota" id="nota" hidden>
+      <header><span class="ponto"></span><b class="caminho"></b><button type="button" class="fechar" title="Fechar (Esc)">✕</button></header>
+      <i class="meta-nota"></i>
+      <div class="md"></div>
+      <span class="rotulo">Ligada a</span>
+      <div class="ligadas"></div>
+      <button type="button" class="abrir">abrir no Obsidian ↗</button>
+    </article>
+
+    <!-- a skill: ler, editar, arquivar; e criar uma nova -->
+    <article class="janela skill" id="skill" hidden data-modo="ler">
+      <header><b class="tipo">SKILL.md</b><button type="button" class="fechar" title="Fechar (Esc)">✕</button></header>
+      <div class="ler">
+        <code class="pasta"></code>
+        <h2 class="nome"></h2>
+        <p class="descricao"></p>
+        <div class="md"></div>
+        <div class="acoes"><button type="button" class="editar">editar</button><button type="button" class="arquivar">arquivar</button></div>
+      </div>
+      <form class="editar-form" autocomplete="off">
+        <label>nome<input name="nome" required pattern="[a-z0-9\-]+" title="minúsculas, números e hífen" spellcheck="false"></label>
+        <label>descrição<textarea name="descricao" rows="3" required></textarea></label>
+        <label>corpo<textarea name="corpo" rows="10" spellcheck="false"></textarea></label>
+        <div class="acoes"><button type="submit">salvar</button><button type="button" class="cancelar">cancelar</button></div>
+      </form>
+      <div class="confirmar">
+        <p>Arquivar <b></b>? Ela sai da órbita e fica guardada em <code>.claude/skills-arquivadas</code>.</p>
+        <div class="acoes"><button type="button" class="sim">arquivar</button><button type="button" class="nao">cancelar</button></div>
+      </div>
+    </article>
+  </section>
+
+  <!-- direita: o chat -->
+  <section class="chat" id="chat">
+    <header>
+      <b id="nome-chat">assistente</b>
+      <span class="acoes-chat">
+        <button type="button" id="expandir" title="Expandir o chat">⤢</button>
+        <button type="button" id="novo" title="Nova conversa (guarda o resumo da atual)">＋</button>
+      </span>
+    </header>
+    <div class="mensagens" id="mensagens"></div>
+    <form class="entrada" id="entrada" autocomplete="off">
+      <input id="campo" placeholder="Fale ou digite…" aria-label="Mensagem">
+      <button type="button" class="mic" id="mic" title="Falar">🎙</button>
+    </form>
+  </section>
+</main>
+
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
