@@ -15,7 +15,7 @@ export function preencher(texto, vars) {
   })
 }
 
-const SKILLS_DISPONIVEIS = ['resumo-do-dia', 'modo-atarefada', 'check-in-noturno', 'coletar-notas', 'zettelkasten', 'emails-relevantes', 'memoria-da-conversa', 'mentor-de-marca']
+const SKILLS_DISPONIVEIS = ['resumo-do-dia', 'modo-atarefada', 'check-in-noturno', 'coletar-notas', 'zettelkasten', 'emails-relevantes', 'memoria-da-conversa', 'mentor-de-marca', 'aprender-com-conversas']
 const INTEGRACOES = ['ticktick', 'gmail', 'calendar']
 const HORA = /^([01]\d|2[0-3]):[0-5]\d$/
 export const CATEGORIAS_PADRAO = ['Memória', 'Agenda & Tarefas', 'Estudos', 'Saúde', 'Finanças', 'Trabalho', 'Leituras', 'Conversas']
