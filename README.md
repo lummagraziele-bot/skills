@@ -5,6 +5,7 @@ Skills prontas para instalar no **Claude Code**, em português.
 | Skill | O que faz | Sistema |
 |---|---|---|
 | [**editar-video**](skills/editar-video/SKILL.md) | Edita **Reels, Shorts e YouTube** no próprio Mac: tira pausas, corta pela fala, legenda automática em português, 9:16 ou 16:9, capítulos e descrição do YouTube | Mac |
+| [**cuidar-do-espaco**](skills/cuidar-do-espaco/SKILL.md) | Mantém o Mac com **espaço livre**: analisa o disco, manda arquivos antigos para o Google Drive (liberando o espaço de verdade), limpa caches e sugere duplicados. Sempre pede o ok, e tudo pode ser desfeito | Mac |
 | [**criar-jarvis**](skills/criar-jarvis/SKILL.md) | Cria um **assistente pessoal** local (tela com constelação de notas, cofre Obsidian, Claude Code como cérebro, avisos no celular) | Mac · Windows em breve |
 
 > **Requisitos:** um Mac e uma assinatura Claude (Pro ou Max) da própria pessoa.
@@ -40,8 +41,9 @@ Um comando por skill:
 ```bash
 npx -y skills@latest add lummagraziele-bot/skills -s editar-video -g -a claude-code -y
 npx -y skills@latest add lummagraziele-bot/skills -s criar-jarvis -g -a claude-code -y
+npx -y skills@latest add lummagraziele-bot/skills -s cuidar-do-espaco -g -a claude-code -y
 ```
-Depois, abra o Claude Code (`claude`) e use a skill pelo nome: `/editar-video` ou `/criar-jarvis`.
+Depois, abra o Claude Code (`claude`) e use a skill pelo nome: `/editar-video`, `/cuidar-do-espaco` ou `/criar-jarvis`.
 
 ---
 
@@ -58,6 +60,19 @@ Exemplos do que pedir:
 - *"Prepara para o YouTube com capítulos e descrição"*
 
 Tudo fica no Mac: **nenhum vídeo é enviado para fora**. O original nunca é alterado, e os resultados vão para a pasta `editados/`, ao lado do vídeo.
+
+## cuidar-do-espaco
+Precisa do app **Google Drive para computador** conectado. A skill confere isso e ajuda a instalar, com o ok da pessoa.
+
+Exemplos do que pedir:
+- *"Cuida do espaço do meu Mac"*: ela analisa e mostra um lote de até 10 itens, com o tamanho e o porquê de cada um
+- *"Pode mandar, menos o item 3"*
+- *"Traz de volta o PDF que foi para o Drive"*
+
+**Segurança:**
+- só mexe em Downloads, Mesa, Documentos, Filmes, Imagens e Música;
+- nunca apaga nada: o que vai para a Lixeira pode ser recuperado, e só a pessoa esvazia a Lixeira;
+- cada movimento fica registrado em `~/.cuidar-do-espaco/` para poder ser desfeito.
 
 ## criar-jarvis
 `/criar-jarvis` conduz tudo:
