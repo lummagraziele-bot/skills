@@ -32,6 +32,8 @@ Todas nunca sobrescrevem (criam `nome (2).mp4`…) e respondem em JSON (`saida` 
 | `node F/desfocar-faixa.mjs "<video>" --topo 0.74 --altura 0.09 [--largura 0.78]` | Desfoca uma faixa (frações, centralizada) para esconder uma legenda antiga gravada na imagem |
 | `node F/miniatura.mjs "<video>" [--tempo 0:12]` | Um quadro em PNG para a miniatura |
 
+**Comandos longos:** gravar vídeo leva de segundos a alguns minutos. Rode cada ferramenta com `timeout: 600000` (10 min), porque o limite padrão de 2 min corta a gravação no meio. As ferramentas conferem a `duracao` do resultado e dão erro se ele sair curto demais: nesse caso, não use o arquivo.
+
 ## Fluxos
 
 ### Reels ou Shorts

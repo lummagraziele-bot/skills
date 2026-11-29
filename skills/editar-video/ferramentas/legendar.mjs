@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { argumentos, medir, ffmpeg, saidaPara, CODIFICACAO } from './base.mjs'
+import { argumentos, medir, ffmpeg, saidaPara, CODIFICACAO, conferirDuracao } from './base.mjs'
 
 function lerSrt(texto) {
   return texto.replace(/\r/g, '').split(/\n\s*\n/).map((bloco) => {
@@ -45,5 +45,6 @@ try {
   writeFileSync(ass, montarAss(blocos, medidas, estilo, { fonte: a.fonte || 'Helvetica Neue', cor: a.cor, maiusculas: Boolean(a.maiusculas), tarja: Boolean(a.tarja), centro: a.centro }))
   const saida = saidaPara(video, 'legendado')
   ffmpeg(['-i', video, '-vf', `subtitles=filename=${ass}`, ...CODIFICACAO, saida])
-  process.stdout.write(`${JSON.stringify({ ok: true, saida, estilo, legendas: blocos.length }, null, 2)}\n`)
+  const duracao = conferirDuracao(saida, medir(video).duracao)
+  process.stdout.write(`${JSON.stringify({ ok: true, saida, duracao, estilo, legendas: blocos.length }, null, 2)}\n`)
 } catch (erro) { process.stderr.write(`ERRO: ${erro.message}\n`); process.exit(1) }

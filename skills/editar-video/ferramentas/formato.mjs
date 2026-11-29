@@ -4,7 +4,7 @@
 //   --youtube → 1920×1080. Vídeo em pé vira deitado com fundo desfocado.
 // Uso: node formato.mjs <video> --reels [--modo desfocado|recorte]   |   node formato.mjs <video> --youtube
 import { existsSync } from 'node:fs'
-import { argumentos, medir, ffmpeg, saidaPara, CODIFICACAO } from './base.mjs'
+import { argumentos, medir, ffmpeg, saidaPara, CODIFICACAO, conferirDuracao } from './base.mjs'
 
 function filtro(alvoL, alvoA, { largura, altura }, modo) {
   const mesmoSentido = (alvoA > alvoL) === (altura > largura)
@@ -20,5 +20,6 @@ try {
   const [l, h, nome] = a.reels ? [1080, 1920, 'reels'] : [1920, 1080, 'youtube']
   const saida = saidaPara(video, nome)
   ffmpeg(['-i', video, '-filter_complex', `[0:v]${filtro(l, h, medir(video), a.modo)}[v]`, '-map', '[v]', '-map', '0:a?', ...CODIFICACAO, saida])
-  process.stdout.write(`${JSON.stringify({ ok: true, saida, formato: `${l}x${h}` }, null, 2)}\n`)
+  const duracao = conferirDuracao(saida, medir(video).duracao)
+  process.stdout.write(`${JSON.stringify({ ok: true, saida, duracao, formato: `${l}x${h}` }, null, 2)}\n`)
 } catch (erro) { process.stderr.write(`ERRO: ${erro.message}\n`); process.exit(1) }
