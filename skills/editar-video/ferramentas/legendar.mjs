@@ -2,6 +2,7 @@
 //   reels:   letras grandes no meio-baixo da tela (fora da área dos botões do Instagram)
 //   youtube: legenda clássica, embaixo
 // Uso: node legendar.mjs <video> <legenda.srt> [--estilo reels|youtube] [--maiusculas] [--cor #FFFFFF] [--fonte "Helvetica Neue"]
+//      [--tarja] (caixa escura semitransparente atrás do texto) [--centro 0.78] (altura do centro da legenda, fração: 0 topo, 1 base)
 import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -23,8 +24,14 @@ const corAss = (hex) => { const h = (hex || '#FFFFFF').replace('#', ''); return 
 function montarAss(blocos, { largura, altura }, estilo, opcoes) {
   const reels = estilo === 'reels'
   const tamanho = Math.round(altura * (reels ? 0.052 : 0.048)), contorno = Math.max(2, Math.round(altura * (reels ? 0.006 : 0.003)))
-  const margemV = Math.round(altura * (reels ? 0.3 : 0.06)), margemL = Math.round(largura * 0.08)
-  const cabecalho = `[Script Info]\nScriptType: v4.00+\nPlayResX: ${largura}\nPlayResY: ${altura}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,${opcoes.fonte},${tamanho},${corAss(opcoes.cor)},&H000000FF,&H00000000,&H78000000,-1,0,0,0,100,100,0,0,1,${contorno},${reels ? 0 : 1},2,${margemL},${margemL},${margemV},1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`
+  const margemL = Math.round(largura * 0.08)
+  // --centro: põe o centro da legenda nessa altura (ex.: em cima da faixa de uma legenda antiga desfocada)
+  const centro = Number(opcoes.centro)
+  const margemV = centro > 0 && centro < 1 ? Math.round(altura * (1 - centro) - tamanho * 0.75) : Math.round(altura * (reels ? 0.3 : 0.06))
+  // --tarja: BorderStyle 3 = caixa opaca atrás do texto, na cor de fundo (BackColour; aqui preto com ~35% de transparência)
+  const borda = opcoes.tarja ? `3,${Math.round(tamanho * 0.28)},0` : `1,${contorno},${reels ? 0 : 1}`
+  const fundo = opcoes.tarja ? '&H58000000' : '&H78000000'
+  const cabecalho = `[Script Info]\nScriptType: v4.00+\nPlayResX: ${largura}\nPlayResY: ${altura}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,${opcoes.fonte},${tamanho},${corAss(opcoes.cor)},&H000000FF,${opcoes.tarja ? '&H58000000' : '&H00000000'},${fundo},-1,0,0,0,100,100,0,0,${borda},2,${margemL},${margemL},${margemV},1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`
   const limpar = (t) => t.replace(/[{}]/g, '')
   return cabecalho + blocos.map((b) => `Dialogue: 0,${tempoAss(b.ini)},${tempoAss(b.fim)},Default,,0,0,0,,${limpar(opcoes.maiusculas ? b.texto.toUpperCase().replace(/\\N/g, '\\N') : b.texto)}`).join('\n') + '\n'
 }
@@ -35,7 +42,7 @@ try {
   const medidas = medir(video), estilo = a.estilo || (medidas.altura > medidas.largura ? 'reels' : 'youtube')
   const ass = path.join(mkdtempSync(path.join(os.tmpdir(), 'legenda-')), 'legenda.ass')
   const blocos = lerSrt(readFileSync(srt, 'utf8'))
-  writeFileSync(ass, montarAss(blocos, medidas, estilo, { fonte: a.fonte || 'Helvetica Neue', cor: a.cor, maiusculas: Boolean(a.maiusculas) }))
+  writeFileSync(ass, montarAss(blocos, medidas, estilo, { fonte: a.fonte || 'Helvetica Neue', cor: a.cor, maiusculas: Boolean(a.maiusculas), tarja: Boolean(a.tarja), centro: a.centro }))
   const saida = saidaPara(video, 'legendado')
   ffmpeg(['-i', video, '-vf', `subtitles=filename=${ass}`, ...CODIFICACAO, saida])
   process.stdout.write(`${JSON.stringify({ ok: true, saida, estilo, legendas: blocos.length }, null, 2)}\n`)

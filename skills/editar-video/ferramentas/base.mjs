@@ -46,7 +46,7 @@ export function saidaPara(video, sufixo, extensao = '.mp4', pasta) {
   const pastaDoVideo = path.dirname(path.resolve(video))
   const destino = pasta || (path.basename(pastaDoVideo) === 'editados' ? pastaDoVideo : path.join(pastaDoVideo, 'editados'))
   mkdirSync(destino, { recursive: true })
-  const base = path.basename(video, path.extname(video)).replace(/-(legendado|sem-pausas|reels|youtube|cortado)(\s\(\d+\))?$/, '')
+  const base = path.basename(video, path.extname(video)).replace(/-(legendado|sem-pausas|reels|youtube|cortado|sem-legenda)(\s\(\d+\))?$/, '')
   let nome = `${base}-${sufixo}${extensao}`
   for (let i = 2; existsSync(path.join(destino, nome)); i++) nome = `${base}-${sufixo} (${i})${extensao}`
   return path.join(destino, nome)

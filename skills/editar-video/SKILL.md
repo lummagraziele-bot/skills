@@ -28,7 +28,8 @@ Todas nunca sobrescrevem (criam `nome (2).mp4`…) e respondem em JSON (`saida` 
 | `node F/cortar.mjs "<video>" --manter "0:05-0:20, 1:00-1:30"` ou `--remover "0:42-0:51"` | Corta trechos |
 | `node F/formato.mjs "<video>" --reels [--modo desfocado\|recorte]` ou `--youtube` | 1080×1920 ou 1920×1080 |
 | `node F/transcrever.mjs "<video>"` | `-legenda.srt`, `-transcricao.txt` (com tempos) e `-transcricao.json` |
-| `node F/legendar.mjs "<video>" "<legenda.srt>" [--estilo reels\|youtube] [--maiusculas] [--cor #FFD54A]` | Grava as legendas no vídeo |
+| `node F/legendar.mjs "<video>" "<legenda.srt>" [--estilo reels\|youtube] [--maiusculas] [--cor #FFD54A] [--tarja] [--centro 0.78]` | Grava as legendas no vídeo. `--tarja`: caixa escura atrás do texto. `--centro`: altura do centro da legenda (fração: 0 topo, 1 base) |
+| `node F/desfocar-faixa.mjs "<video>" --topo 0.74 --altura 0.09 [--largura 0.78]` | Desfoca uma faixa (frações, centralizada) para esconder uma legenda antiga gravada na imagem |
 | `node F/miniatura.mjs "<video>" [--tempo 0:12]` | Um quadro em PNG para a miniatura |
 
 ## Fluxos
@@ -40,6 +41,13 @@ Todas nunca sobrescrevem (criam `nome (2).mp4`…) e respondem em JSON (`saida` 
 4. **Revisar a legenda:** leia o `-transcricao.txt`, corrija nomes próprios, termos técnicos e palavras trocadas editando o `.srt` sem mexer nos tempos, e mostre as correções duvidosas.
 5. `legendar` (o estilo reels é automático em vídeo em pé). Pergunte se ela quer `--maiusculas` e uma cor.
 6. Diga onde está o vídeo final e ofereça o texto do post.
+
+### Vídeo que já tem legenda gravada na imagem
+A legenda "queimada" não sai de verdade, porque não existe a imagem por baixo dela. Primeiro pergunte se a pessoa tem o **original sem legenda** (no app Fotos): é sempre o melhor. Sem o original:
+1. Tire 3 quadros com `miniatura --tempo` em momentos diferentes, **olhe as imagens** e estime a faixa da legenda antiga: o topo, a altura e a largura máxima, em frações.
+2. Rode `desfocar-faixa` com uma faixa um pouco maior que a legenda antiga.
+3. Siga o fluxo normal sobre o vídeo `-sem-legenda`. No `legendar`, use `--tarja --centro <meio da faixa>` para a tarja nova cobrir a mancha.
+4. Avise que, nas frases curtas e nos momentos sem fala, a mancha ainda aparece um pouco.
 
 ### Cortar "pela fala"
 "Tira a parte em que eu falo de X": transcreva, ache X no `.txt`, **confirme os tempos** e use `cortar --remover`.
