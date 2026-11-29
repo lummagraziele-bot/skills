@@ -40,8 +40,9 @@ Todas nunca sobrescrevem (criam `nome (2).mp4`…) e respondem em JSON (`saida` 
 1. `cortar-silencios`. Se a pessoa fala rápido, `--pausa 0.4`. Se cortou demais, `--folga 0.2`.
 2. `formato --reels`. Vídeo gravado deitado: `--modo desfocado` mostra tudo; `--modo recorte` preenche a tela.
 3. `transcrever` **o vídeo já cortado**, para a legenda bater com o vídeo final.
+   - **Frases repetidas ou erradas:** procure no `-transcricao.txt` trechos falados duas vezes, frases abandonadas e "ops, de novo". Mostre a lista (tempo + frase) e pergunte qual versão fica (às vezes a segunda é a boa). Corte só as aprovadas com `cortar --remover` e transcreva de novo.
 4. **Revisar a legenda:** leia o `-transcricao.txt`, corrija nomes próprios, termos técnicos e palavras trocadas editando o `.srt` sem mexer nos tempos, e mostre as correções duvidosas.
-5. `legendar` (o estilo reels é automático em vídeo em pé). Pergunte se ela quer `--maiusculas` e uma cor.
+5. `legendar` (o estilo reels é automático em vídeo em pé; o volume sai padronizado em -14 LUFS e o vídeo, a 30 fps). Pergunte se ela quer `--maiusculas` e uma cor.
 6. Diga onde está o vídeo final e ofereça o texto do post.
 
 ### Vídeo que já tem legenda gravada na imagem

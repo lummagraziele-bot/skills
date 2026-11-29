@@ -3,6 +3,7 @@
 //   youtube: legenda clássica, embaixo
 // Uso: node legendar.mjs <video> <legenda.srt> [--estilo reels|youtube] [--maiusculas] [--cor #FFFFFF] [--fonte "Helvetica Neue"]
 //      [--tarja] (caixa escura semitransparente atrás do texto) [--centro 0.78] (altura do centro da legenda, fração: 0 topo, 1 base)
+//      [--sem-normalizar] (não padroniza o volume; o padrão é -14 LUFS)
 import { readFileSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -44,7 +45,9 @@ try {
   const blocos = lerSrt(readFileSync(srt, 'utf8'))
   writeFileSync(ass, montarAss(blocos, medidas, estilo, { fonte: a.fonte || 'Helvetica Neue', cor: a.cor, maiusculas: Boolean(a.maiusculas), tarja: Boolean(a.tarja), centro: a.centro }))
   const saida = saidaPara(video, 'legendado')
-  ffmpeg(['-i', video, '-vf', `subtitles=filename=${ass}`, ...CODIFICACAO, saida])
+  // é a etapa final: padroniza o volume para redes sociais (-14 LUFS, pico -1 dBTP), para não sair baixo nem estourado
+  const volume = a['sem-normalizar'] ? [] : ['-af', 'loudnorm=I=-14:TP=-1:LRA=11']
+  ffmpeg(['-i', video, '-vf', `subtitles=filename=${ass}`, ...volume, ...CODIFICACAO, saida])
   const duracao = conferirDuracao(saida, medir(video).duracao)
   process.stdout.write(`${JSON.stringify({ ok: true, saida, duracao, estilo, legendas: blocos.length }, null, 2)}\n`)
 } catch (erro) { process.stderr.write(`ERRO: ${erro.message}\n`); process.exit(1) }

@@ -72,7 +72,8 @@ const VIDEO = TEM_VIDEOTOOLBOX
   ? ['-c:v', 'h264_videotoolbox', '-b:v', '12M', '-maxrate', '16M', '-bufsize', '24M', '-profile:v', 'high']
   : ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20']
 /** Qualidade de entrega: H.264 + AAC, abre rápido na web (Instagram, YouTube). */
-export const CODIFICACAO = [...VIDEO, '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart']
+// -fpsmax 30: vídeo de celular a 60 fps sai a 30 (igual no Instagram e no YouTube, e grava na metade do tempo); abaixo de 30 não mexe
+export const CODIFICACAO = [...VIDEO, '-fpsmax', '30', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart']
 
 /** Confere se o vídeo gravado tem a duração esperada (tolerância: 1 s ou 2%). Um arquivo curto demais = gravação interrompida. */
 export function conferirDuracao(saida, esperado) {

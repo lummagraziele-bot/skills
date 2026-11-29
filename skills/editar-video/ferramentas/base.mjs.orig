@@ -37,6 +37,8 @@ export function medir(video) {
 /** Roda o ffmpeg; em caso de erro, mostra as últimas linhas do que ele disse. */
 export function ffmpeg(args) {
   const r = spawnSync(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  // morto por sinal (ex.: limite de tempo): o ffmpeg fecha o arquivo até onde chegou, e ele parece válido mas está curto
+  if (r.signal) throw new Error(`a gravação foi interrompida (${r.signal}): o arquivo ficou incompleto e não deve ser usado`)
   if (r.status !== 0) throw new Error(`ffmpeg falhou: ${(r.stderr || '').trim().split('\n').slice(-6).join('\n')}`)
   return r
 }
@@ -62,8 +64,24 @@ export function tempoSrt(s) {
   const ms = Math.round(s * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, seg = Math.floor(ms / 1000) % 60
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(seg).padStart(2, '0')},${String(ms % 1000).padStart(3, '0')}`
 }
+/** O chip de vídeo do Mac (VideoToolbox) grava 3 a 5× mais rápido que o processador; sem ele, x264 no modo rápido. */
+const TEM_VIDEOTOOLBOX = (() => {
+  try { return execFileSync(FFMPEG, ['-hide_banner', '-encoders'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).includes('h264_videotoolbox') } catch { return false }
+})()
+const VIDEO = TEM_VIDEOTOOLBOX
+  ? ['-c:v', 'h264_videotoolbox', '-b:v', '12M', '-maxrate', '16M', '-bufsize', '24M', '-profile:v', 'high']
+  : ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20']
 /** Qualidade de entrega: H.264 + AAC, abre rápido na web (Instagram, YouTube). */
-export const CODIFICACAO = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart']
+export const CODIFICACAO = [...VIDEO, '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart']
+
+/** Confere se o vídeo gravado tem a duração esperada (tolerância: 1 s ou 2%). Um arquivo curto demais = gravação interrompida. */
+export function conferirDuracao(saida, esperado) {
+  const obtido = medir(saida).duracao
+  if (Math.abs(obtido - esperado) > Math.max(1, esperado * 0.02)) {
+    throw new Error(`o resultado saiu com ${obtido.toFixed(1)} s, mas deveria ter ${esperado.toFixed(1)} s: a gravação foi interrompida. Não use ${saida}`)
+  }
+  return +obtido.toFixed(1)
+}
 
 /** Mantém só os intervalos [[ini, fim], …] (em segundos) e emenda tudo num vídeo só, imagem e som juntos. */
 export function manterIntervalos(video, intervalos, saida) {
@@ -72,6 +90,7 @@ export function manterIntervalos(video, intervalos, saida) {
   const { temAudio } = medir(video)
   const filtros = [`[0:v]select='${condicao}',setpts=N/FRAME_RATE/TB[v]`, ...(temAudio ? [`[0:a]aselect='${condicao}',asetpts=N/SR/TB[a]`] : [])]
   ffmpeg(['-i', video, '-filter_complex', filtros.join(';'), '-map', '[v]', ...(temAudio ? ['-map', '[a]'] : []), ...CODIFICACAO, saida])
+  conferirDuracao(saida, intervalos.reduce((soma, [a, b]) => soma + (b - a), 0))
   return saida
 }
 
