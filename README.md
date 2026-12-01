@@ -8,6 +8,29 @@ Skills prontas para instalar no **Claude Code**, em português.
 | [**cuidar-do-espaco**](skills/cuidar-do-espaco/SKILL.md) | Mantém o Mac com **espaço livre**: analisa o disco, manda arquivos antigos para o Google Drive (liberando o espaço de verdade), limpa caches e sugere duplicados. Sempre pede o ok, e tudo pode ser desfeito | Mac |
 | [**criar-jarvis**](skills/criar-jarvis/SKILL.md) | Cria um **assistente pessoal** local (tela com constelação de notas, cofre Obsidian, Claude Code como cérebro, avisos no celular) | Mac · Windows em breve |
 
+### Organização, finanças e estudo
+Estas funcionam no Claude Code e também no claude.ai (envie a pasta da skill em Configurações > Skills).
+
+| Skill | O que faz |
+|---|---|
+| [**consultor-financeiro**](skills/consultor-financeiro/SKILL.md) | Diagnóstico financeiro, plano de quitação de dívidas, alocação da renda e simulações de 6 e 12 meses |
+| [**analise-fatura-cartao**](skills/analise-fatura-cartao/SKILL.md) | Lê a fatura do cartão, categoriza os gastos, mostra parcelamentos e sugere cortes |
+| [**organizador-notas-fiscais**](skills/organizador-notas-fiscais/SKILL.md) | Organiza notas, recibos e faturas em PF e PJ, para o IR e o contador (preencha seu nome e sua empresa antes) |
+| [**organizador-de-arquivos**](skills/organizador-de-arquivos/SKILL.md) | Arruma pastas do computador: acha duplicados, propõe estrutura e nomes, e só move depois do seu ok |
+| [**pesquisa-de-preco**](skills/pesquisa-de-preco/SKILL.md) | Acha o menor custo real de um produto e confere promoção falsa, golpe, juros e pontos |
+| [**dump-mental**](skills/dump-mental/SKILL.md) | Transforma um despejo de tarefas e preocupações em tabela priorizada e três decisões |
+| [**procrastinacao-cirurgica**](skills/procrastinacao-cirurgica/SKILL.md) | Para a tarefa que está sendo empurrada: primeiro passo de 2 a 5 min e um sprint de 15 min |
+| [**socio-estrategico**](skills/socio-estrategico/SKILL.md) | Sócio provocador para decisões importantes: questiona premissas e mostra pontos cegos |
+| [**criar-aulas**](skills/criar-aulas/SKILL.md) | Roteiro de aula em slides para profissionais da saúde, com visuais e pontos-chave |
+| [**plano-de-estudo-pareto**](skills/plano-de-estudo-pareto/SKILL.md) | Plano de estudo focado no que mais cai e mais importa |
+| [**estudo-de-texto-pdf**](skills/estudo-de-texto-pdf/SKILL.md) | Estudo guiado de um texto ou PDF |
+| [**explicacao-por-niveis**](skills/explicacao-por-niveis/SKILL.md) | Explica um tema do básico ao avançado |
+| [**jogo-de-estudo**](skills/jogo-de-estudo/SKILL.md) | Transforma um texto num jogo de 10 perguntas com pontuação |
+| [**traducao-editorial-livro**](skills/traducao-editorial-livro/SKILL.md) | Tradução editorial de livros |
+| [**revisao-de-documento**](skills/revisao-de-documento/SKILL.md) | Revisão de documentos |
+| [**foto-realista-novo-cenario**](skills/foto-realista-novo-cenario/SKILL.md) | Escreve o prompt para colocar você na roupa, pose e cenário de uma foto modelo |
+| [**edicao-de-video**](skills/edicao-de-video/SKILL.md) | Edição de vídeo com animações (HyperFrames), efeitos sonoros e corte de silêncios |
+
 > **Requisitos:** um Mac e uma assinatura Claude (Pro ou Max) da própria pessoa.
 
 ---
@@ -44,6 +67,8 @@ npx -y skills@latest add lummagraziele-bot/skills -s criar-jarvis -g -a claude-c
 npx -y skills@latest add lummagraziele-bot/skills -s cuidar-do-espaco -g -a claude-code -y
 ```
 Depois, abra o Claude Code (`claude`) e use a skill pelo nome: `/editar-video`, `/cuidar-do-espaco` ou `/criar-jarvis`.
+
+As outras skills instalam do mesmo jeito, trocando o nome depois de `-s` (por exemplo `-s consultor-financeiro`).
 
 ---
 
